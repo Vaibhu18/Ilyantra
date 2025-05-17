@@ -1,12 +1,16 @@
+import ChatView from '@/components/ChatView'
+import CodeView from '@/components/CodeView'
 import React from 'react'
 
 const Workspace = () => {
     return (
-        <div className='border border-red-600 h-[94vh] w-full grid grid-cols-1 md:grid-cols-3 gap-10'>
-            <div className=''>
-                <div>ChatView</div>
+        <div className='p-1'>
+            <div className='grid grid-cols-1 md:grid-cols-3 gap-5 px-2.5'>
+                <ChatView />
+                <div className=' col-span-2'>
+                    <CodeView />
+                </div>
             </div>
-            <div>CodeView</div>
         </div>
     )
 }

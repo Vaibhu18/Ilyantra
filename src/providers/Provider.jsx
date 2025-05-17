@@ -6,16 +6,21 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/AppSidebar"
 import userContext from "@/context/userContext"
 import { userLoginContext } from "@/context/userLoginContext"
+
 import { useEffect, useState } from "react"
 import { GoogleOAuthProvider } from "@react-oauth/google"
 import { useRouter } from "next/navigation"
 import { useConvex } from "convex/react"
 import { api } from "../../convex/_generated/api"
+import { MessageContext } from "@/context/MessageContext"
+import { ChatHistoryContext } from "@/context/ChatHistoryContext"
 
 const Provider = ({ children }) => {
     const router = useRouter();
     const convex = useConvex();
     const [userDetail, setUserDetail] = useState();
+    const [messages, setMessages] = useState([{ role: "user", content: "vaibhav shinde", name: "bio" }]);
+    const [chatHistory, setChatHistory] = useState([]);
     const [openDialog, setOpenDialog] = useState(false);
 
     useEffect(() => {
@@ -42,13 +47,17 @@ const Provider = ({ children }) => {
         <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}>
             <ThemeProvider>
                 <userContext.Provider value={{ userDetail, setUserDetail }}>
-                    <SidebarProvider defaultOpen={false} className="flex flex-col">
-                        <userLoginContext.Provider value={{ openDialog, setOpenDialog }}>
-                            <Header />
-                            <AppSidebar />
-                            {children}
-                        </userLoginContext.Provider>
-                    </SidebarProvider>
+                    <ChatHistoryContext.Provider value={{ chatHistory, setChatHistory }}>
+                        <MessageContext.Provider value={{ messages, setMessages }}>
+                            <SidebarProvider defaultOpen={false} className="flex flex-col">
+                                <userLoginContext.Provider value={{ openDialog, setOpenDialog }}>
+                                    <Header />
+                                    <AppSidebar />
+                                    {children}
+                                </userLoginContext.Provider>
+                            </SidebarProvider>
+                        </MessageContext.Provider>
+                    </ChatHistoryContext.Provider>
                 </userContext.Provider>
             </ThemeProvider>
         </GoogleOAuthProvider>

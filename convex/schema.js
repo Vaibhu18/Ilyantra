@@ -12,6 +12,7 @@ export default defineSchema({
     workspace: defineTable({
         messages: v.any(),
         fileData: v.optional(v.any()),
-        userId: v.id("users")
+        userId: v.id("users"),
+        name: v.optional(v.any())
     })
-})
+}) 

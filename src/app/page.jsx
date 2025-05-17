@@ -1,22 +1,54 @@
 "use client"
 import SignInDialog from '@/components/SignInDialog'
+import { MessageContext } from '@/context/MessageContext'
 import userContext from '@/context/userContext'
 import { userLoginContext } from '@/context/userLoginContext'
 import { suggestions } from '@/data/suggestions'
+import { useMutation } from 'convex/react'
 import { ArrowRight, Link } from 'lucide-react'
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
+import { api } from '../../convex/_generated/api'
+import { useRouter } from 'next/navigation'
 
 const Home = () => {
+  const router = useRouter();
   const [userInput, setUserInput] = useState("");
   const { userDetail, setUserDetail } = useContext(userContext);
+  const { messages, setMessages } = useContext(MessageContext)
   const { openDialog, setOpenDialog } = useContext(userLoginContext);
+  const createWorkspace = useMutation(api.workspace.CreateWorkspace);
 
-  const onGenerate = (input) => {
-    if (userDetail == undefined) {
-      setOpenDialog(true)
-    } else {
-      console.log("Login first to generate")
+
+  useEffect(() => {
+    console.log(messages)
+  }, [messages])
+
+  const onGenerate = async (input) => {
+    if (!userDetail.name) {
+      setOpenDialog(true);
+      setUserInput("");
+      return;
     }
+
+    if (userDetail?.token <= 100) {
+      toast("Insufficient Tokens", {
+        description: "You need at least 100 tokens to generate a response.",
+        action: {
+          label: "Buy Tokens",
+          onClick: () => {
+            router.push("/pricing");
+          },
+        },
+      });
+      return;
+    }
+
+    const userMsg = { role: "user", content: input };
+    setMessages(prev => [...prev, userMsg]);
+
+    const workspaceId = await createWorkspace({ userId: userDetail._id, messages: [userMsg] })
+    router.push("/workspace/" + workspaceId);
+    setUserInput("");
   }
 
   return (

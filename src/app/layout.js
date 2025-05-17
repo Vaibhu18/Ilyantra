@@ -2,6 +2,7 @@ import { Montserrat } from "next/font/google";
 import "./globals.css";
 import Provider from "@/providers/Provider";
 import ConvexClientProvider from "@/providers/ConvexClientProvider";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata = {
   title: "GenPro – AI Productivity Assistant",
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
       >
         <ConvexClientProvider>
           <Provider>
+            <Toaster/>
             {children}
           </Provider>
         </ConvexClientProvider>
