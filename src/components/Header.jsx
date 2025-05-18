@@ -1,38 +1,31 @@
-"use client"
 import Image from 'next/image'
-import { useSidebar } from './ui/sidebar';
-import { useContext } from 'react';
-import userContext from '@/context/userContext';
-import { LucideDownload, RocketIcon, User2Icon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { userLoginContext } from '@/context/userLoginContext';
-import SignInDialog from './SignInDialog';
+import Link from 'next/link'
+import { LucideDownload, PanelRightClose, PanelRightOpen, RocketIcon } from "lucide-react"
+import { useSidebar } from './ui/sidebar'
 
 const Header = () => {
-    const router = useRouter();
-    const { toggleSidebar } = useSidebar();
-    const { userDetail, setUserDetail } = useContext(userContext);
-    const { openDialog, setOpenDialog } = useContext(userLoginContext);
+  // let user;
+  const user = { name: "vaibhav shinde", email: "Vaibhu86@gmail.com", picture: "https://documents.iplt20.com/ipl/IPLHeadshot2025/2.png" }
+  const { toggleSidebar } = useSidebar()
+  return (
+    <div className='h-[6vh] flex justify-between items-center px-5 border-b'>
+      <Link href="/">
+        <Image src={"/logo_text.png"} width={90} height={18} alt="logo" className="" />
+      </Link>
 
-    const handleLogin = () => {
-        setOpenDialog(true);
-    }
-
-    return (
-        <div className='h-[6vh] flex justify-between items-center px-5'>
-            <Image onClick={() => router.push("/")} src={"/logo_text.png"} width={120} height={20} alt='logo' className=' cursor-pointer' />
-            <div className='flex gap-2 items-center'>
-                {userDetail ? <>
-                    <button className='bg-white/10 hover:bg-white/20 text-xs font-medium px-2.5 py-1.5 rounded-md flex gap-1 items-center'><LucideDownload size={18} />Export</button>
-                    <button className='bg-blue-500 hover:bg-blue-600 text-xs font-medium px-2.5 py-1.5 rounded-md flex gap-1 items-center'><RocketIcon size={18} />Deploy</button>
-                    <Image onClick={toggleSidebar} src={userDetail.picture} width={30} height={30} alt='' className='rounded-full cursor-pointer' />
-                </> : <>
-                    <button onClick={handleLogin} className='bg-white/10 hover:bg-white/20 text-xs font-medium px-2.5 py-1.5 rounded-md'>Sign In</button>
-                    <button onClick={handleLogin} className='bg-blue-500 hover:bg-blue-600 text-xs font-medium px-2.5 py-1.5 rounded-md'>Get Started</button>
-                </>}
-            </div>
-        </div>
-    )
+      <div className='flex gap-2 items-center'>
+        {user ? <>
+          <button className='bg-white/10 hover:bg-white/20 text-[13px] px-3 py-1 rounded-sm font-medium flex gap-1 items-center'><LucideDownload size={17} />Export</button>
+          <button className='bg-[#007bff] hover:bg-[#006ee3] text-[13px] px-3 py-1 rounded-sm font-medium flex gap-1 items-center'><RocketIcon size={17} />Diploy</button>
+          <h2 title='Open Sidebar'><PanelRightClose onClick={toggleSidebar} /></h2>
+        </> : <>
+          <button className='bg-white/10 hover:bg-white/20 text-[13px] px-3 py-1 rounded-sm font-medium'>Sign In</button>
+          <button className='bg-[#0088e3] hover:bg-[#006ee3] text-[13px] px-3 py-1 rounded-sm font-medium -tracking-[0.4px]'>Get Started</button>
+        </>}
+      </div>
+    </div>
+  )
 }
 
 export default Header
+// 0088e3

@@ -1,14 +1,11 @@
 "use client"
 
+import * as React from "react"
 import { ThemeProvider as NextThemesProvider } from "next-themes"
 
-const ThemeProvider = ({ children }) => {
-    return <NextThemesProvider
-        attribute="class"
+export function ThemeProvider({ children }) {
+    return <NextThemesProvider attribute="class"
         defaultTheme="dark"
         enableSystem
-        disableTransitionOnChange
-    >{children}</NextThemesProvider>
+        disableTransitionOnChange>{children}</NextThemesProvider>
 }
-
-export default ThemeProvider;

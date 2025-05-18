@@ -1,87 +1,50 @@
 "use client"
-import SignInDialog from '@/components/SignInDialog'
-import { MessageContext } from '@/context/MessageContext'
-import userContext from '@/context/userContext'
-import { userLoginContext } from '@/context/userLoginContext'
-import { suggestions } from '@/data/suggestions'
-import { useMutation } from 'convex/react'
-import { ArrowRight, Link } from 'lucide-react'
-import React, { useContext, useEffect, useState } from 'react'
-import { api } from '../../convex/_generated/api'
-import { useRouter } from 'next/navigation'
+import { useSidebar } from "@/components/ui/sidebar"
+import { suggestions } from "@/data/suggestions"
+import { ArrowBigRight, ArrowRight, Link, PanelRightClose, PanelRightOpen } from "lucide-react"
+import Image from "next/image"
+import { useState } from "react"
 
 const Home = () => {
-  const router = useRouter();
+  const { toggleSidebar } = useSidebar();
   const [userInput, setUserInput] = useState("");
-  const { userDetail, setUserDetail } = useContext(userContext);
-  const { messages, setMessages } = useContext(MessageContext)
-  const { openDialog, setOpenDialog } = useContext(userLoginContext);
-  const createWorkspace = useMutation(api.workspace.CreateWorkspace);
 
-
-  useEffect(() => {
-    console.log(messages)
-  }, [messages])
-
-  const onGenerate = async (input) => {
-    if (!userDetail.name) {
-      setOpenDialog(true);
-      setUserInput("");
-      return;
-    }
-
-    if (userDetail?.token <= 100) {
-      toast("Insufficient Tokens", {
-        description: "You need at least 100 tokens to generate a response.",
-        action: {
-          label: "Buy Tokens",
-          onClick: () => {
-            router.push("/pricing");
-          },
-        },
-      });
-      return;
-    }
-
-    const userMsg = { role: "user", content: input };
-    setMessages(prev => [...prev, userMsg]);
-
-    const workspaceId = await createWorkspace({ userId: userDetail._id, messages: [userMsg] })
-    router.push("/workspace/" + workspaceId);
-    setUserInput("");
+  const generateResponse = (input) => {
+    console.log(input)
+    setUserInput("")
   }
-
   return (
-    <div className='w-full h-[94vh] flex justify-center '>
-      <div className='mt-50'>
-        <h1 className=' text-4xl font-bold'>What do you want to build?</h1>
-        <p className=' text-center mt-2 font-medium text-gray-400'>Prompt, run, edit, and deploy full-stack <span className=' font-semibold text-white'>web</span> apps.</p>
-        <div className='max-w-xl border bg-white/5 mt-5 rounded-md p-5'>
-          <div className='flex '>
-            <textarea
-              value={userInput}
+
+
+    <div className='h-[94vh] flex justify-center items-center'>
+      <div>
+        <h1 className="font-bold text-4xl">What do you want to build?</h1>
+        <p className="text-center mt-2 text-white/50 font-medium">Prompt, run, edit, and deploy <span className="text-white">MERN</span> web apps.</p>
+        <div className="border bg-white/3 mt-5 h-[150px] rounded-md flex flex-col justify-between p-5">
+          <div className="flex">
+            <textarea rows={3.5}
               onChange={(e) => setUserInput(e.target.value)}
-              className=' text-[13.5px] outline-none bg-transparent w-full h-20 max-h-35 resize-none'
-              placeholder='How can GenPro help you today?'
-            />
-            {userInput && <ArrowRight onClick={() => onGenerate(userInput)} size={25} className='bg-blue-500 w-9 h-8 p-1.5 rounded-md' />}
+              value={userInput}
+              className="w-full items-center resize-none outline-none text-sm font-medium"
+              placeholder="How can GenPro help you today?" />
+            {userInput && <div onClick={() => generateResponse(userInput)} className="bg-blue-500 hover:bg-blue-600 h-9 w-10 flex items-center justify-center rounded-md cursor-pointer"> <ArrowRight size={17} /></div>}
           </div>
-          <Link size={19} className=' text-white/40' />
+          <h1 title="Under Maintainance" className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-[#ffffff1b]"><Link size={16} className="text-white/60 hover:text-white" /></h1>
         </div>
-        <div className='flex gap-3 flex-wrap max-w-xl mt-10'>
-          {suggestions.map((suggestion, index) => (
-            <h1
-              key={index}
-              onClick={() => onGenerate(suggestion)}
-              className='px-3 py-1 border border-white/30 rounded-full text-xs text-gray-300 hover:text-white transition-all cursor-pointer'>{suggestion}</h1>
-          ))}
+        <div className="mt-5 font-medium text-white/60">
+          <h1 className="mt-10 font-medium ">Suggested Prompts : </h1>
+          <div className="flex gap-3 flex-wrap max-w-[478px] mt-2">
+            {
+              suggestions.map((suggestion, index) => (
+                <p key={index} onClick={() => generateResponse(suggestion)} className="border border-white/30 px-2.5 text-[12px] rounded-full py-0.5 hover:bg-white/7 cursor-pointer">{suggestion}</p>
+              ))
+            }
+          </div>
         </div>
       </div>
-      <div className=' absolute bottom-0 flex justify-center items-center'>
-        <p className='text-white/40 text-sm pb-2'>AI-generated, for reference only</p>
-      </div>
-      <SignInDialog openDialog={openDialog} closeDialog={() => setOpenDialog(false)} />
+      <div className=" absolute bottom-1 text-[13px] text-white/60"><span className="text-[15px]">©</span> 2025-{new Date(Date.now()).getFullYear()} <span className="text-white font-semibold">GenPro</span>. All rights reserved.</div>
     </div>
+
   )
 }
 

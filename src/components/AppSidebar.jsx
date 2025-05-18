@@ -1,31 +1,27 @@
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, useSidebar, } from "@/components/ui/sidebar"
-import { ArrowLeft, DeleteIcon, MessageCircleCode, PanelRightOpen, Trash } from "lucide-react"
+import { FilePlus2, PanelRightOpen, Trash } from "lucide-react"
 import Image from "next/image"
-import { Button } from "./ui/button"
 import Footer from "./Footer"
-import RecentChats from "./RecentChats"
+import ChatHistorySidebar from "./ChatHistorySidebar"
 
 export function AppSidebar() {
-    const { toggleSidebar } = useSidebar();
-
-
+    const { toggleSidebar } = useSidebar()
+    const user = { name: "vaibhav shinde", email: "Vaibhu86@gmail.com", picture: "https://documents.iplt20.com/ipl/IPLHeadshot2025/2.png" }
     return (
-        <Sidebar>
-            <SidebarHeader className="p-5 " >
-                <div className="flex flex-row justify-between items-center">
-                    <div className="flex items-center gap-2">
-                        <Image src={"/logo_icon.png"} width={25} height={30} alt="logo" />
-                        <Image src={"/logo_text.png"} width={100} height={40} alt="logo" />
-                    </div>
-                    <PanelRightOpen onClick={toggleSidebar} className=" cursor-pointer" title="Open Sidebar" />
+        <Sidebar className="">
+            <SidebarHeader className="bg-black h-[60px]">
+                <div className="flex justify-between items-center mt-2">
+                    <Image src={"/logo_text.png"} width={90} height={18} alt="Logo" className="" />
+                    <h1 title="Close Sidebar"><PanelRightOpen onClick={toggleSidebar} /></h1>
                 </div>
-                <button className="text-start mt-10 flex gap-1 text-blue-500 font-medium border pl-2 py-1.5 text-sm items-center rounded-md bg-white/5 hover:bg-white/10">
-                    <MessageCircleCode size={20} />Start new chat
-                </button>
             </SidebarHeader>
-            <SidebarContent className="px-3">
-                {/* <SidebarGroup /> */}
-                <RecentChats />
+            <SidebarContent className="px-2 rounded-md mt-2">
+                <SidebarGroup className="bg-black rounded-md">
+                    <h1 className=" flex items-center gap-1.5 py-2 px-3 bg-[#008cff27] hover:bg-[#008cff33] text-[14px] rounded-sm text-[#00aeff] font-semibold"><FilePlus2 size={16} />Start new chat</h1>
+                </SidebarGroup>
+                <SidebarGroup className=" h-full bg-black rounded-md">
+                    <ChatHistorySidebar />
+                </SidebarGroup>
             </SidebarContent>
             <SidebarFooter>
                 <Footer />

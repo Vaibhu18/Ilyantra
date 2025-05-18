@@ -1,0 +1,96 @@
+
+
+    history: [
+    {
+        role: 'user',
+        parts: [
+            { text: 'generate todo app: Generate a Project in React. Create multiple components, organizing them in separate folders with filenames using the .js extension, if needed. The output should use Tailwind CSS for styling, 
+without any third-party dependencies or libraries, except for icons from the lucide-react library, which should only be used when necessary. Available icons include: Heart, Shield, Clock, Users, Play, Home, Search, Menu, User, Settings, Mail, Bell, Calendar, Star, Upload, Download, Trash, Edit, Plus, Minus, Check, X, and ArrowRight. For example, you can import an icon as import { Heart
+                } from "lucide-react" and use it in JSX as <Heart className="" />.
+also you can use date-fns for date format and react-chartjs-2 chart, graph library
+
+Return the response in JSON format with the following schema: {
+                    "projectTitle": "",
+                    "explanation": "",
+                    "files": {
+                        "/App.js": {
+                            "code": ""
+                        },
+    ...
+                    },
+                    "generatedFiles": []
+                }
+
+Here’s the reformatted and improved version of your prompt:
+
+Generate a programming code structure for a React project using Vite. Create multiple components, organizing them in separate folders with filenames using the .js extension, if needed. The output should use Tailwind CSS for styling, without any third-party dependencies or libraries, except for icons from the lucide-react library, which should only be used when necessary. Available icons include: Heart, Shield, Clock, Users, Play, Home, Search, Menu, User, Settings, Mail, Bell, Calendar, Star, Upload, Download, Trash, Edit, Plus, Minus, Check, X, and ArrowRight. For example, you can import an icon as import { Heart
+                } from "lucide-react" and use it in JSX as <Heart className="" />.
+
+Return the response in JSON format with the following schema:
+
+json
+Copy code
+{
+                    "projectTitle": "",
+                    "explanation": "",
+                    "files": {
+                        "/App.js": {
+                            "code": ""
+                        },
+    ...
+                    },
+                    "generatedFiles": []
+                }
+Ensure the files field contains all created files, and the generatedFiles field lists all the filenames. Each file's code should be included in the code field, following this example:
+files: {
+                    "/App.js": {
+                        "code": "import React from 'react';\nimport './styles.css';\nexport default function App() {\n  return (\n    <div className='p-4 bg-gray-100 text-center'>\n      <h1 className='text-2xl font-bold text-blue-500'>Hello, Tailwind CSS with Sandpack!</h1>\n      <p className='mt-2 text-gray-700'>This is a live code editor.</p>\n    </div>\n  );\n}"
+                    }
+                }
+  Additionally, include an explanation of the project's structure, purpose, and functionality in the explanation field. Make the response concise and clear in one paragraph.
+  - When asked then only use this package to import, here are some packages available to import and use (date-fns,react-chartjs-2,
+                "firebase",
+                "@google/generative-ai" ) only when it required
+  
+  - For placeholder images, please use a https: //archive.org/download/placeholder-image/placeholder-image.jpg
+  -Add Emoji icons whenever needed to give good user experinence
+  - all designs I ask you to make, have them be beautiful, not cookie cutter. Make webpages that are fully featured and worthy for production.
+
+- By default, this template supports JSX syntax with Tailwind CSS classes, React hooks, and Lucide React for icons. Do not install other packages for UI themes, icons, etc unless absolutely necessary or I request them.
+
+- Use icons from lucide-react for logos.
+
+- Use stock photos from unsplash where appropriate, only valid URLs you know exist. Do not download the images, only link to them in image tags.
+  '
+            },
+        ],
+    },
+    {
+        role: 'model',
+        parts: [
+            { text: '```json
+{
+                    "projectTitle": "Todo App with React and Tailwind CSS",
+                    "explanation": "This project is a Todo application built using React and styled with Tailwind CSS. It features components for managing tasks, including adding, deleting, and marking tasks as complete. The project is structured with components in separate folders for better organization and uses lucide-react for icons to enhance the user interface. The application aims to provide a clean and efficient way for users to manage their daily tasks, with visually appealing and user-friendly experience.",
+                    "files": {
+                        "/App.js": {
+                            "code": "import React, { useState, useEffect } from 'react';\nimport TodoList from './components/TodoList';\nimport TodoForm from './components/TodoForm';\nimport { Trash, CheckCircle, Plus, Edit2 } from 'lucide-react';\nimport { format } from 'date-fns';\n\nfunction App() {\n  const [todos, setTodos] = useState(() => {\n    const savedTodos = localStorage.getItem('todos');\n    if (savedTodos) {\n      return JSON.parse(savedTodos);\n    } else {\n      return [];\n    }\n  });\n\n  useEffect(() => {\n    localStorage.setItem('todos', JSON.stringify(todos));\n  }, [todos]);\n\n  const addTodo = (text) => {\n    const newTodo = { id: Date.now(), text, completed: false, createdAt: new Date() };\n    setTodos([...todos, newTodo]);\n  };\n\n  const deleteTodo = (id) => {\n    setTodos(todos.filter((todo) => todo.id !== id));\n  };\n\n  const toggleComplete = (id) => {\n    setTodos(\n      todos.map((todo) =>\n        todo.id === id ? { ...todo, completed: !todo.completed } : todo\n      )\n    );\n  };\n\n  const [editingTodoId, setEditingTodoId] = useState(null);\n  const [editedText, setEditedText] = useState('');\n\n  const startEditing = (todoId, currentText) => {\n    setEditingTodoId(todoId);\n    setEditedText(currentText);\n  };\n\n  const updateTodo = (id, newText) => {\n    setTodos(\n      todos.map((todo) =>\n        todo.id === id ? { ...todo, text: newText } : todo\n      )\n    );\n    setEditingTodoId(null);\n    setEditedText('');\n  };\n\n  return (\n    <div className=\"bg-gradient-to-br from-blue-200 to-blue-500 min-h-screen py-10 px-4 flex items-center justify-center\">\n      <div className=\"bg-white shadow-2xl rounded-2xl p-8 w-full max-w-md\">\n        <h1 className=\"text-3xl font-extrabold text-center text-blue-700 mb-6\">My Todo List 📝</h1>\n        <TodoForm addTodo={addTodo} />\n        <TodoList\n          todos={todos}\n          deleteTodo={deleteTodo}\n          toggleComplete={toggleComplete}\n          startEditing={startEditing}\n          editingTodoId={editingTodoId}\n          editedText={editedText}\n          setEditedText={setEditedText}\n          updateTodo={updateTodo}\n        />\n      </div>\n    </div>\n  );\n}\n\nexport default App;\n"
+                        },
+                        "/components/TodoForm.js": {
+                            "code": "import React, { useState } from 'react';\nimport { Plus } from 'lucide-react';\n\nfunction TodoForm({ addTodo }) {\n  const [text, setText] = useState('');\n\n  const handleSubmit = (e) => {\n    e.preventDefault();\n    if (text.trim() !== '') {\n      addTodo(text);\n      setText('');\n    }\n  };\n\n  return (\n    <form onSubmit={handleSubmit} className=\"mb-4 flex\">\n      <input\n        type=\"text\"\n        className=\"shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline rounded-r-none\"\n        placeholder=\"Add a todo...\"\n        value={text}\n        onChange={(e) => setText(e.target.value)}\n      />\n      <button\n        type=\"submit\"\n        className=\"bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline rounded-l-none\"\n      >\n        <Plus className=\"h-5 w-5 inline-block\" />\n      </button>\n    </form>\n  );\n}\n\nexport default TodoForm;\n"
+                        },
+                        "/components/TodoList.js": {
+                            "code": "import React from 'react';\nimport { Trash, CheckCircle, Edit2 } from 'lucide-react';\nimport { format } from 'date-fns';\n\nfunction TodoList({\n  todos,\n  deleteTodo,\n  toggleComplete,\n  startEditing,\n  editingTodoId,\n  editedText,\n  setEditedText,\n  updateTodo,\n}) {\n  return (\n    <ul>\n      {todos.map((todo) => (\n        <li\n          key={todo.id}\n          className=\"flex justify-between items-center py-2 px-4 border-b border-gray-200 last:border-none\"\n        >\n          {editingTodoId === todo.id ? (\n            <div className=\"flex items-center w-full\">\n              <input\n                type=\"text\"\n                className=\"shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline mr-2\"\n                value={editedText}\n                onChange={(e) => setEditedText(e.target.value)}\n              />\n              <button\n                onClick={() => updateTodo(todo.id, editedText)}\n                className=\"bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline\"\n              >\n                Save\n              </button>\n            </div>\n          ) : (\n            <>\n              <div className=\"flex items-center\">\n                <button onClick={() => toggleComplete(todo.id)}>\n                  <CheckCircle\n                    className={`h-5 w-5 mr-2 ${todo.completed\n                      ? 'text-green-500' : 'text-gray-400'\n                      }`}\n                  />\n                </button>\n                <span\n                  className={`${todo.completed ? 'line-through text-gray-500' : ''}`}\n                >\n                  {todo.text}\n                </span>\n              </div>\n              <div className=\"flex items-center\">\n                <span className=\"text-gray-400 text-sm mr-2\">\n                  {format(new Date(todo.createdAt), 'MMM dd, yyyy HH:mm')}\n                </span>\n                <button\n                  onClick={() => startEditing(todo.id, todo.text)}\n                  className=\"mr-2\"\n                >\n                  <Edit2 className=\"h-5 w-5 text-blue-500 hover:text-blue-700\" />\n                </button>\n                <button onClick={() => deleteTodo(todo.id)}>\n                  <Trash className=\"h-5 w-5 text-red-500 hover:text-red-700\" />\n                </button>\n              </div>\n            </>\n          )}\n        </li>\n      ))}\n    </ul>\n  );\n}\n\nexport default TodoList;\n"
+                        }
+                    },
+                    "generatedFiles": [
+                        "/App.js",
+                        "/components/TodoForm.js",
+                        "/components/TodoList.js"
+                    ]
+                }
+```'
+            },
+        ],
+    }
+],
