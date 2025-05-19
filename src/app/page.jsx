@@ -1,16 +1,33 @@
 "use client"
 import { useSidebar } from "@/components/ui/sidebar"
+import { createNewProject } from "@/config/apiCalls"
+import userContext from "@/context/userContext"
 import { suggestions } from "@/data/suggestions"
 import { ArrowBigRight, ArrowRight, Link, PanelRightClose, PanelRightOpen } from "lucide-react"
 import Image from "next/image"
-import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { useContext, useState } from "react"
+import { toast } from "sonner"
 
 const Home = () => {
+  const { userInfo, setUserInfo, projects, setProjects, selectedProject, setSelectedProject } = useContext(userContext)
+  const router = useRouter();
   const { toggleSidebar } = useSidebar();
   const [userInput, setUserInput] = useState("");
 
-  const generateResponse = (input) => {
-    console.log(input)
+  const generateResponse = async (input) => {
+    const project = {
+      title: input.slice(0, 30),
+      messages: [{ role: "user", content: input }],
+      userId: userInfo._id
+    }
+    const result = await createNewProject(project);
+    if (result.data.success) {
+      setSelectedProject(result.data.newProject)
+      setProjects(prev => [...prev, result.data.newProject])
+      toast(result.data.message)
+      router.push(`/project/${result.data.newProject._id}`)
+    }
     setUserInput("")
   }
   return (

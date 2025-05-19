@@ -1,8 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        domains: ["documents.iplt20.com", "lh3.googleusercontent.com"]
-    }
+        remotePatterns: [
+           
+            {
+                protocol: 'https',
+                hostname: 'lh3.googleusercontent.com',
+                pathname: '/**', // allow all paths under this domain
+            },
+        ],
+    },
 };
 
 export default nextConfig;

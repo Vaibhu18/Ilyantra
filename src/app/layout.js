@@ -1,6 +1,8 @@
 import { Quicksand } from "next/font/google";
 import "./globals.css";
 import Provider from "@/providers/Provider";
+import SessionProvider from "@/providers/SessionProvider";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata = {
   title: "GenPro – AI Productivity Assistant",
@@ -19,9 +21,12 @@ export default function RootLayout({ children }) {
       <body
         className={`${quicksand.className} antialiased`}
       >
-        <Provider>
-          {children}
-        </Provider>
+        <SessionProvider>
+          <Provider>
+            <Toaster position="top-right" />
+            {children}
+          </Provider>
+        </SessionProvider>
       </body>
     </html>
   );
