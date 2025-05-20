@@ -24,3 +24,12 @@ export const deleteProjectByProjectId = async (projectId) => {
     const result = await axios.post("/api/project/delete-project", { projectId })
     return result;
 }
+
+export const updateMessageByProjectId = async (projectId, newMessage) => {
+    await axios.post("/api/project/update-project", { projectId, newMessage });
+}
+
+export const getAiTextResponse = async (prompt) => {
+    const result = await axios.post("/api/AI/generate-text", { prompt })
+    return result
+}
