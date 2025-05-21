@@ -1,7 +1,7 @@
+import { connectDB } from '@/lib/dbConfig';
+import userModel from '@/models/userModel';
 import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
-import { connectDB } from '@/config/dbConfig';
-import userModel from '@/models/userModel';
 
 // Define the authOptions here
 export const authOptions = {
@@ -32,6 +32,9 @@ export const authOptions = {
             }
         },
         async session({ session }) {
+            await connectDB();
+            const userInDb = await userModel.findOne({ email: session.user.email });
+            session.user.id = userInDb._id.toString();
             return session;
         },
     },

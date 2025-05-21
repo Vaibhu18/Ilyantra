@@ -6,7 +6,12 @@ const nextConfig = {
             {
                 protocol: 'https',
                 hostname: 'lh3.googleusercontent.com',
-                pathname: '/**', // allow all paths under this domain
+                pathname: '/**', 
+            },
+            {
+                protocol: 'https',
+                hostname: 'documents.iplt20.com',
+                pathname: '/**', 
             },
         ],
     },
