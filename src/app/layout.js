@@ -2,6 +2,7 @@ import { Quicksand } from "next/font/google";
 import "./globals.css";
 import Provider from "@/context/Provider";
 import SessionProvider from "@/context/SessionProvider";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata = {
   title: "GenPro – AI Productivity Assistant",
@@ -22,6 +23,7 @@ export default function RootLayout({ children }) {
       >
         <SessionProvider>
           <Provider>
+            <Toaster position="top-center" />
             {children}
           </Provider>
         </SessionProvider>

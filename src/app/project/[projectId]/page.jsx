@@ -1,4 +1,5 @@
 import ChatView from '@/components/ChatView'
+import CodeView from '@/components/CodeView'
 import React from 'react'
 
 const page = () => {
@@ -8,8 +9,8 @@ const page = () => {
 
         <ChatView />
 
-        <div className='h-[93.2vh] col-span-2 border px-1'>
-          <div>CodeView</div>
+        <div className='h-[93vh] col-span-2 border px-1'>
+          <CodeView />
 
         </div>
       </div>

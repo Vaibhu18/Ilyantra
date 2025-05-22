@@ -20,7 +20,7 @@ const Sidebar = () => {
                     transition={{ duration: 0.3 }}
                     className="bg-[#171717] border-r border-[#3c3b3b] w-[300px] h-[100vh] absolute top-0 left-0 shadow-xl z-50"
                 >
-                    <div className="w-full h-screen flex flex-col justify-between px-1 gap-1">
+                    <div className="w-full h-screen flex flex-col justify-between px-1 gap-1 ">
                         <div className="h-[72.5vh]">
 
                             <div className=" h-[6vh] flex justify-between items-center p-3">
@@ -43,7 +43,7 @@ const Sidebar = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="h-[27.5vh] bg-black rounded-md flex items-end py-2">
+                        <div className="h-[27vh] bg-black rounded-md flex items-end py-2">
                             <Footer />
                         </div>
                     </div>

@@ -12,7 +12,7 @@ const Footer = () => {
         { name: "Help Center", icon: HelpCircle },
         { name: "My Subscription", icon: Wallet, path: "/pricing" },]
     return (
-        <div className=" bg-black rounded-md flex flex-col md:gap-2">
+        <div className=" bg-black rounded-md flex flex-col ">
 
             {options.map((option, index) => (
                 <Link key={index} href="/" passHref>
