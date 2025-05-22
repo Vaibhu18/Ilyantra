@@ -5,9 +5,9 @@ import { createNewProject, getAiFilesResponse, getAiTextResponse } from "@/lib/a
 import { ArrowRight, Link } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton"
 import { useState } from "react";
 import { toast } from "sonner";
-import { ColorRing } from "react-loader-spinner";
 
 const Home = () => {
   const { data: session } = useSession();
@@ -53,17 +53,9 @@ const Home = () => {
   return (
     <div className="w-full h-[94vh] flex flex-col items-center ">
 
-      {isLoading && <div className=" absolute top-20 flex items-center">
-        <ColorRing
-          visible={true}
-          height="50"
-          width="50"
-          ariaLabel="color-ring-loading"
-          wrapperStyle={{}}
-          wrapperClass="color-ring-wrapper"
-          colors={["#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff", "#fff"]}
-        /> Creating new project
-      </div>}
+      {isLoading && <Skeleton className="absolute top-30 flex items-center gap-2 h-[10px] border px-5 py-8 rounded-md text-sm text-white/80">
+        <div className="w-7 h-7 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" /> Creating new project
+      </Skeleton>}
 
       <h1 className="font-bold text-2xl md:text-4xl mt-50">What do you want to build?</h1>
       <p className="text-center text-[13px] md:text-lg mt-2 text-white/50 font-medium">Prompt, run, edit, and deploy <span className="text-white">MERN</span> web apps.</p>
