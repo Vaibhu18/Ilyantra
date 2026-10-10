@@ -18,6 +18,10 @@ const userSchema = new mongoose.Schema({
         type: Number,
         default: 50000,
     },
+    isGuest: {
+        type: Boolean,
+        default: false,
+    },
 });
 
 const userModel = mongoose.models.user || mongoose.model("user", userSchema);
