@@ -1,20 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    images: {
-        remotePatterns: [
-           
-            {
-                protocol: 'https',
-                hostname: 'lh3.googleusercontent.com',
-                pathname: '/**', 
-            },
-            {
-                protocol: 'https',
-                hostname: 'documents.iplt20.com',
-                pathname: '/**', 
-            },
-        ],
-    },
+  images: {
+    remotePatterns: [
+      // Google profile pictures (OAuth sign-in)
+      { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
+    ],
+  },
 };
 
 export default nextConfig;
