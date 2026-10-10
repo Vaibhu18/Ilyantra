@@ -1,86 +1,109 @@
 "use client"
-import { ArrowRight, Link } from 'lucide-react'
-import Image from 'next/image'
+import { useEffect, useRef, useState } from "react"
+import { useParams } from "next/navigation"
+import { useSession } from "next-auth/react"
 import ReactMarkdown from "react-markdown"
+import { LuSparkles } from "react-icons/lu"
+import { useGlobalContext } from "@/context/GlobalContext"
 import { Skeleton } from "@/components/ui/skeleton"
-import React, { useEffect, useRef, useState } from 'react'
-import { useGlobalContext } from '@/context/GlobalContext'
-import { useParams, useRouter } from 'next/navigation'
-import { getAiFilesResponse, getAiTextResponse, getProjectByProjectId, updateProjectByProjectId } from '@/lib/apiCalls'
-import { useSession } from 'next-auth/react'
+import Avatar from "@/components/Avatar"
+import PromptBox from "@/components/PromptBox"
+
+const FOLLOW_UPS = ["Add a dark mode toggle", "Make it fully responsive", "Add smooth animations", "Add sample data and empty states"];
 
 const ChatView = () => {
     const { projectId } = useParams();
     const { data: session } = useSession();
-    const router = useRouter();
     const bottomRef = useRef(null);
-    const { sideBar, toggleSideba, isLoading, setIsLoading, selectProject, setSelectProject, setProjects } = useGlobalContext();
-    const [userInput, setUserInput] = useState("")
-
-    const userInputHandle = async (input) => {
-        setIsLoading(true)
-        setSelectProject(prev => ({ ...prev, messages: [...prev.messages, { role: "user", content: input }] }))
-
-        const aiResp = await getAiTextResponse(input + JSON.stringify(selectProject?.fileData))
-        setSelectProject(prev => ({ ...prev, messages: [...prev.messages, { role: "model", content: aiResp.data.result }] }))
-
-        const aiFileResp = await getAiFilesResponse(input + JSON.stringify(selectProject?.fileData))
-        setSelectProject(prev => ({ ...prev, fileData: aiFileResp.data.files }))
-
-        const result = await updateProjectByProjectId(projectId, [{ role: "user", content: input }, { role: "model", content: aiResp.data.result }], aiFileResp.data.files)
-        setIsLoading(false)
-        setUserInput("")
-    }
-
-    const isAuthenticated = async () => {
-        const result = await getProjectByProjectId(projectId);
-        if (result.data.success) {
-            setSelectProject(result.data.project)
-        } else {
-            router.push("/")
-        }
-    }
+    const { isLoading, live, selectProject, loadProject, generate, stopGeneration } = useGlobalContext();
+    const [userInput, setUserInput] = useState("");
 
     useEffect(() => {
-        isAuthenticated();
-    }, [projectId])
+        loadProject(projectId);
+    }, [projectId, loadProject]);
+
+    const messages = selectProject?._id === projectId || isLoading ? selectProject?.messages : undefined;
 
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [selectProject]);
+        bottomRef.current?.scrollIntoView({ behavior: isLoading ? "auto" : "smooth", block: "end" });
+    }, [messages, live, isLoading]);
+
+    const send = async (text) => {
+        const prompt = (text ?? userInput).trim();
+        if (!prompt || isLoading) return;
+        setUserInput("");
+        const ok = await generate(prompt, projectId);
+        if (!ok) setUserInput(prompt); // give the text back so nothing is lost
+    };
+
+    const lastMessage = messages?.[messages.length - 1];
+    const status = live?.current
+        ? `Writing ${live.current}…`
+        : live?.order?.length
+            ? "Finishing up…"
+            : lastMessage?.content
+                ? "Planning the build…"
+                : "Thinking…";
+    const hasFiles = !!selectProject?.fileData && Object.keys(selectProject.fileData).length > 0;
+
     return (
-        <div className='h-[93.2vh] flex flex-col justify-between'>
-            <div className='overflow-y-scroll flex flex-col gap-2 hide-scrollbar p-2'>
+        <section className="flex h-full min-h-0 flex-col gap-2" aria-label="Chat">
+            <div className="hide-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1" aria-live="polite">
+                {!messages && (
+                    <>
+                        <Skeleton className="h-14 w-full" />
+                        <Skeleton className="h-28 w-full" />
+                    </>
+                )}
 
-                {selectProject?.messages.map((message, index) => (
+                {messages?.map((message, index) =>
+                    message.role === "user" ? (
+                        <div key={index} className="flex items-start gap-2 rounded-lg border bg-white/[0.06] px-3 py-3 text-sm">
+                            <Avatar user={session?.user} size={26} className="mt-0.5 shrink-0" />
+                            <p className="min-w-0 whitespace-pre-wrap break-words">{message.content}</p>
+                        </div>
+                    ) : (
+                        <div key={index} className="rounded-lg border bg-white/10 px-3 py-3 text-sm">
+                            {message.pending && (
+                                <p className="mb-1 flex items-center gap-2 text-xs font-medium text-sky-300">
+                                    <span className="relative flex h-2 w-2">
+                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+                                        <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-400" />
+                                    </span>
+                                    {status}
+                                </p>
+                            )}
+                            <div className="md-body"><ReactMarkdown>{message.content}</ReactMarkdown></div>
+                        </div>
+                    )
+                )}
 
-                    message.role == "user" ? <div key={index} className='border px-2 py-3 bg-white/8 text-sm rounded-md flex items-center gap-2'>
-                        {session?.user && <Image src={session.user.image} width={30} height={10} alt="profile" className="bg-white rounded-full" />}
-                        {message.content}
-                    </div> : <div key={index} className='border px-2 py-3 bg-white/10 text-sm rounded-md'><ReactMarkdown>{message.content}</ReactMarkdown></div>
-
-                ))}
-
-                {isLoading && (
-                    <Skeleton className="flex items-center h-[10px] border px-2 py-5 rounded-md text-sm text-white/50">
-                        Loading...
-                    </Skeleton>
+                {!isLoading && hasFiles && (
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                        {FOLLOW_UPS.map((text) => (
+                            <button
+                                key={text}
+                                onClick={() => send(text)}
+                                className="flex cursor-pointer items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-[12px] text-white/70 hover:bg-white/10 hover:text-white"
+                            >
+                                <LuSparkles size={12} /> {text}
+                            </button>
+                        ))}
+                    </div>
                 )}
                 <div ref={bottomRef} />
             </div>
 
-            <div className="border bg-white/3 mt-5 h-[150px] rounded-md flex flex-col justify-between py-5 px-3 w-full">
-                <div className="flex gap-2 w-full">
-                    <textarea rows={4.5}
-                        onChange={(e) => setUserInput(e.target.value)}
-                        value={userInput}
-                        className="w-full items-center resize-none outline-none text-[13px] md:text-sm font-medium"
-                        placeholder="How can GenPro help you today?" />
-                    {userInput.trim() && <div onClick={() => userInputHandle(userInput)} className="bg-blue-500 hover:bg-blue-600 h-9 w-10 flex items-center justify-center rounded-md cursor-pointer"> <ArrowRight size={17} /></div>}
-                </div>
-                <h1 title="Under Maintainance" className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-[#ffffff1b]"><Link size={16} className="text-white/60 hover:text-white" /></h1>
-            </div>
-        </div>
+            <PromptBox
+                value={userInput}
+                onChange={setUserInput}
+                onSubmit={() => send()}
+                loading={isLoading}
+                onStop={stopGeneration}
+                rows={3}
+                placeholder="Ask for a change, e.g. “add a search bar”…"
+            />
+        </section>
     )
 }
 

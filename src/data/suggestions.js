@@ -1,2 +1,7 @@
-
-export const suggestions = ["Create TODO App in react", "Create Gym Management Portal Dashboard", "Create VITE app", "Create Budget Track App", "Create Login Signup Screen"]
+export const suggestions = [
+  "Create a todo app with filters",
+  "Create a gym management dashboard",
+  "Create a budget tracker with charts",
+  "Create a login and signup screen",
+  "Create a landing page for a coffee shop",
+]

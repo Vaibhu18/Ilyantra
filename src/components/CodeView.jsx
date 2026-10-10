@@ -1,66 +1,76 @@
 "use client"
-import { useGlobalContext } from "@/context/GlobalContext";
-import { SandpackProvider, SandpackLayout, SandpackCodeEditor, SandpackFileExplorer, SandpackPreview } from "@codesandbox/sandpack-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react"
+import { LuCode, LuEye, LuWandSparkles } from "react-icons/lu"
+import { useGlobalContext } from "@/context/GlobalContext"
+import AppSandbox from "@/components/AppSandbox"
+import LiveBuild from "@/components/LiveBuild"
+import { Skeleton } from "@/components/ui/skeleton"
+
+const TABS = [
+    { id: "code", label: "Code", icon: LuCode },
+    { id: "preview", label: "Preview", icon: LuEye },
+];
 
 const CodeView = () => {
-    const previewRef = useRef()
-    const [files, setFiles] = useState();
-    const [activeTab, setActiveTab] = useState('code');
-    const { sideBar, toggleSideba, isLoading, setIsLoading, selectProject, setSelectProject, projects, setProjects } = useGlobalContext();
-    console.log(selectProject?.fileData)
+    const { selectProject, isLoading, live, filesVersion, saveEditedFiles, registerEditFlush } = useGlobalContext();
+    const [activeTab, setActiveTab] = useState("preview"); // open on the running app
+    const wasLoading = useRef(false);
+
+    const files = selectProject?.fileData;
+    const hasFiles = !!files && Object.keys(files).length > 0;
+
+    // when a generation finishes, jump to the running app
+    useEffect(() => {
+        if (wasLoading.current && !isLoading && hasFiles) setActiveTab("preview");
+        wasLoading.current = isLoading;
+    }, [isLoading, hasFiles]);
+
     return (
-        <>
-            <div>
-                <div className="bg-[#181818] w-full border p-0.5">
-                    <div className="flex items-center flex-wrap shrink-0 p-0.5 bg-black w-[140px] gap-3 justify-center rounded-full">
-                        <h2
-                            onClick={() => setActiveTab('code')}
-                            className={` text-sm cursor-pointer ${activeTab == 'code' && 'text-blue-500 bg-[#006aff5d] p-1 px-2 rounded-full font-medium'}`}>Code</h2>
-                        <h2
-                            onClick={() => setActiveTab('preview')}
-                            className={` text-sm cursor-pointer ${activeTab == 'preview' && 'text-blue-500 bg-[#006aff5d] p-1 px-2 rounded-full font-medium'}`}>Preview</h2>
-                    </div>
+        <div className="flex h-full min-h-0 flex-col">
+            <div className="flex shrink-0 items-center justify-between border-b bg-[#181818] p-1.5">
+                <div role="tablist" className="flex gap-1 rounded-full bg-black p-0.5">
+                    {TABS.map(({ id, label, icon: Icon }) => (
+                        <button
+                            key={id}
+                            role="tab"
+                            aria-selected={activeTab === id}
+                            disabled={isLoading}
+                            onClick={() => setActiveTab(id)}
+                            className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-sm transition disabled:cursor-default ${activeTab === id ? "bg-[#006aff5d] font-medium text-blue-400" : "text-white/70 hover:text-white"}`}
+                        >
+                            <Icon size={14} /> {label}
+                        </button>
+                    ))}
                 </div>
-                <SandpackProvider
-                    template="react"
-                    theme={"dark"}
-                    files={selectProject?.fileData || null}
-                    customSetup={{
-                        dependencies: {
-                            "postcss": "^8",
-                            "tailwindcss": "^3.4.1",
-                            autoprefixer: "^10.0.0",
-                            "uuid4": "^2.0.3",
-                            "tailwind-merge": "^2.4.0",
-                            "tailwindcss-animate": "^1.0.7",
-                            "lucide-react": "^0.469.0",
-                            "react-router-dom": "^7.1.1",
-                            "firebase": "^11.1.0",
-                            "@google/generative-ai": "^0.21.0",
-                            "date-fns": "^4.1.0",
-                            "react-chartjs-2": "^5.3.0",
-                            "chart.js": "^4.4.7",
-                        }
-                    }}
-                    options={{
-                        externalResources: ["https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"]
-                    }}
-                >
-                    <SandpackLayout>
-                        {activeTab == 'code' ? <>
-                            <SandpackFileExplorer style={{ height: "88vh" }} />
-                            <SandpackCodeEditor style={{ height: "88vh" }} />
-                        </> : <>
-                            <SandpackPreview
-                                ref={previewRef}
-                                style={{ height: "88vh" }}
-                                showNavigator={true} />
-                        </>}
-                    </SandpackLayout>
-                </SandpackProvider>
+                {selectProject?.title && <p className="ml-3 truncate text-xs text-white/50">{selectProject.title}</p>}
             </div>
-        </>
+
+            {/* absolute box = definite height, so Sandpack's height:100% resolves to the full pane */}
+            <div className="relative min-h-0 flex-1">
+              <div className="absolute inset-0">
+                {isLoading ? (
+                    <LiveBuild live={live} />
+                ) : !selectProject ? (
+                    <div className="p-4"><Skeleton className="h-64 w-full" /></div>
+                ) : !hasFiles ? (
+                    <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-white/50">
+                        <LuWandSparkles size={28} />
+                        <p className="text-sm">Describe your app in the chat and it will appear here.</p>
+                    </div>
+                ) : (
+                    <AppSandbox
+                        key={`${selectProject._id}-${filesVersion}`}
+                        syncKey={`${selectProject._id}-${filesVersion}`}
+                        files={files}
+                        view={activeTab}
+                        height="100%"
+                        onFilesChange={saveEditedFiles}
+                        registerFlush={registerEditFlush}
+                    />
+                )}
+              </div>
+            </div>
+        </div>
     )
 }
 
